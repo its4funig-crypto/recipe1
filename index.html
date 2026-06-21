@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sổ Nấu Ăn</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Inclusive+Sans&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f3ee;
+  --surface: #ffffff;
+  --ink: #1c1917;
+  --ink-mid: #57534e;
+  --ink-light: #a8a29e;
+  --rule: #e7e2db;
+  --accent: #c84b2f;
+  --accent-soft: #fdf0ed;
+  --accent-mid: #f0c4bb;
+  --tag-bg: #f0ebe4;
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: 'Inclusive Sans', system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--ink);
+  padding: 0 1.25rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.site-title {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.site-title span {
+  color: var(--accent);
+}
+
+/* ── HAMBURGER ── */
+.hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-radius: 4px;
+}
+
+.hamburger span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.25s, opacity 0.25s;
+}
+
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ── NAV DRAWER ── */
+.nav-drawer {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  z-index: 99;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.nav-drawer.open {
+  transform: translateX(0);
+}
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.nav-label:first-child { margin-top: 0; }
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: none;
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  font-family: var(--body);
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.nav-btn:hover, .nav-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-mid);
+  color: var(--accent);
+}
+
+.nav-btn .icon {
+  font-size: 20px;
+  width: 28px;
+  text-align: center;
+}
+
+/* ── MAIN ── */
+main {
+  padding: 1.25rem;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ── SEARCH ── */
+.search-wrap {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.search-wrap .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: var(--ink-light);
+  pointer-events: none;
+}
+
+#search-input {
+  width: 100%;
+  padding: 0.85rem 1rem 0.85rem 2.75rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  font-family: var(--body);
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+#search-input:focus {
+  border-color: var(--accent);
+}
+
+#search-input::placeholder {
+  color: var(--ink-light);
+}
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.section-title .count {
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-light);
+  background: var(--tag-bg);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+/* ── DISH CARDS ── */
+.dish-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dish-card {
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  align-items: stretch;
+}
+
+.dish-card:hover {
+  border-color: var(--accent-mid);
+  box-shadow: 0 2px 12px rgba(200,75,47,0.08);
+}
+
+.dish-card-img {
+  width: 90px;
+  min-height: 90px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--tag-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+
+.dish-card-img img {
+  width: 90px;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dish-card-body {
+  padding: 0.85rem 1rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.dish-card-name {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.25rem;
+  color: var(--ink);
+}
+
+.dish-card-category {
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 20px;
+  padding: 2px 8px;
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.dish-card-ingredients {
+  font-size: 13px;
+  color: var(--ink-mid);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,25,23,0.5);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 680px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 1.5rem 1.25rem 3rem;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-close {
+  float: right;
+  background: var(--tag-bg);
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-mid);
+  margin-bottom: 1rem;
+}
+
+.modal-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+  background: var(--tag-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+}
+
+.modal-img img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.modal-category {
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 20px;
+  padding: 3px 10px;
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.modal-name {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.25rem;
+  line-height: 1.2;
+}
+
+.modal-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.ingredients-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.ingredients-list li {
+  background: var(--tag-bg);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--ink-mid);
+}
+
+.steps-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-mid);
+}
+
+.step-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-bottom: 0.65rem;
+}
+
+.step-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  font-family: var(--display);
+}
+
+/* ── LOADING / EMPTY / ERROR ── */
+.state-msg {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: var(--ink-light);
+}
+
+.state-msg .emoji { font-size: 40px; margin-bottom: 0.75rem; }
+.state-msg p { font-size: 14px; }
+.state-msg strong { color: var(--ink-mid); display: block; margin-bottom: 0.25rem; font-size: 16px; }
+
+/* ── ALPHABETICAL DIVIDER ── */
+.alpha-divider {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 0.5rem 0 0.25rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 0.5rem;
+  margin-top: 1rem;
+  letter-spacing: 0.05em;
+}
+
+.alpha-divider:first-child { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="site-title">Sổ<span>Ăn</span></div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- NAV DRAWER -->
+<nav class="nav-drawer" id="nav-drawer">
+  <div class="nav-label">Xem theo loại</div>
+  <button class="nav-btn active" data-filter="all" onclick="filterCategory('all', this)">
+    <span class="icon">🍽️</span> Tất cả món
+  </button>
+  <button class="nav-btn" data-filter="Canh" onclick="filterCategory('Canh', this)">
+    <span class="icon">🍲</span> Canh / Súp
+  </button>
+  <button class="nav-btn" data-filter="Xào" onclick="filterCategory('Xào', this)">
+    <span class="icon">🥘</span> Xào
+  </button>
+  <button class="nav-btn" data-filter="Kho" onclick="filterCategory('Kho', this)">
+    <span class="icon">🫕</span> Kho
+  </button>
+  <button class="nav-btn" data-filter="Chiên" onclick="filterCategory('Chiên', this)">
+    <span class="icon">🍳</span> Chiên / Nướng
+  </button>
+  <button class="nav-btn" data-filter="Cơm" onclick="filterCategory('Cơm', this)">
+    <span class="icon">🍚</span> Cơm / Bún / Mì
+  </button>
+  <button class="nav-btn" data-filter="Đồ uống" onclick="filterCategory('Đồ uống', this)">
+    <span class="icon">🥤</span> Đồ uống
+  </button>
+  <button class="nav-btn" data-filter="Tráng miệng" onclick="filterCategory('Tráng miệng', this)">
+    <span class="icon">🍮</span> Tráng miệng
+  </button>
+
+  <div class="nav-label">Xem theo</div>
+  <button class="nav-btn" onclick="setView('grid'); closeNav();">
+    <span class="icon">📋</span> Danh sách A–Z
+  </button>
+</nav>
+
+<!-- MAIN -->
+<main>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="search" id="search-input" placeholder="Tìm nguyên liệu... vd: khoai tây, trứng" oninput="handleSearch()">
+  </div>
+
+  <div class="section-title">
+    <span id="section-label">Tất cả món</span>
+    <span class="count" id="dish-count">0 món</span>
+  </div>
+
+  <div class="dish-grid" id="dish-grid">
+    <div class="state-msg">
+      <div class="emoji">🍜</div>
+      <strong>Đang tải...</strong>
+      <p>Đang lấy công thức từ Google Sheets</p>
+    </div>
+  </div>
+</main>
+
+<!-- DISH MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/1-OdET-cXs_eE1GbSMlI2MeMmR_spLtxIVo86A7beLJU/gviz/tq?tqx=out:json&sheet=Sheet1`;
+
+// ── STATE ────────────────────────────────────────────
+let allDishes = [];
+let currentFilter = 'all';
+let currentSearch = '';
+let currentView = 'grid';
+
+// ── FETCH DATA ───────────────────────────────────────
+async function loadDishes() {
+  try {
+    const res = await fetch(SHEET_URL);
+    if (!res.ok) throw new Error('Network error');
+    const text = await res.text();
+    // Google wraps the JSON in /*O_o*/ google.visualization.Query.setResponse({...});
+    const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)/)[1]);
+    allDishes = parseGViz(json);
+    renderDishes();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('dish-grid').innerHTML = `
+      <div class="state-msg">
+        <div class="emoji">⚠️</div>
+        <strong>Không tải được dữ liệu</strong>
+        <p>Kiểm tra lại kết nối mạng hoặc quyền chia sẻ Google Sheets.</p>
+      </div>`;
+  }
+}
+
+function parseGViz(json) {
+  const cols = json.table.cols.map(c => (c.label || '').toLowerCase().trim());
+  const rows = json.table.rows || [];
+  return rows.map(row => {
+    const obj = {};
+    cols.forEach((col, i) => {
+      obj[col] = row.c[i] && row.c[i].v != null ? String(row.c[i].v).trim() : '';
+    });
+    return obj;
+  }).filter(d => d.name);
+}
+
+// ── RENDER ───────────────────────────────────────────
+function getFiltered() {
+  let dishes = [...allDishes];
+  if (currentFilter !== 'all') {
+    dishes = dishes.filter(d => (d.category || '').toLowerCase().includes(currentFilter.toLowerCase()));
+  }
+  if (currentSearch.trim()) {
+    const q = currentSearch.toLowerCase();
+    dishes = dishes.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      (d.ingredients || '').toLowerCase().includes(q)
+    );
+  }
+  return dishes;
+}
+
+function renderDishes() {
+  const grid = document.getElementById('dish-grid');
+  const countEl = document.getElementById('dish-count');
+  const dishes = getFiltered();
+
+  countEl.textContent = `${dishes.length} món`;
+
+  if (dishes.length === 0) {
+    grid.innerHTML = `
+      <div class="state-msg">
+        <div class="emoji">🥺</div>
+        <strong>Không tìm thấy</strong>
+        <p>Thử tên khác hoặc xem toàn bộ món nhé.</p>
+      </div>`;
+    return;
+  }
+
+  // Sort A-Z
+  const sorted = [...dishes].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+  let html = '';
+  let lastLetter = '';
+
+  sorted.forEach(dish => {
+    const firstChar = dish.name[0].toUpperCase();
+    if (firstChar !== lastLetter) {
+      html += `<div class="alpha-divider">${firstChar}</div>`;
+      lastLetter = firstChar;
+    }
+    html += renderCard(dish);
+  });
+
+  grid.innerHTML = html;
+}
+
+function renderCard(dish) {
+  const imgContent = dish.photo_url
+    ? `<div class="dish-card-img"><img src="${escHtml(dish.photo_url)}" alt="${escHtml(dish.name)}" onerror="this.parentElement.innerHTML='🍽️'"></div>`
+    : `<div class="dish-card-img">🍽️</div>`;
+
+  const ingredients = dish.ingredients
+    ? dish.ingredients.split(',').slice(0, 4).map(i => i.trim()).join(', ') + (dish.ingredients.split(',').length > 4 ? '...' : '')
+    : 'Chưa có nguyên liệu';
+
+  return `
+    <div class="dish-card" onclick='openModal(${JSON.stringify(dish)})'>
+      ${imgContent}
+      <div class="dish-card-body">
+        <div class="dish-card-name">${escHtml(dish.name)}</div>
+        <div class="dish-card-category">${escHtml(dish.category || 'Khác')}</div>
+        <div class="dish-card-ingredients">${escHtml(ingredients)}</div>
+      </div>
+    </div>`;
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── MODAL ────────────────────────────────────────────
+function openModal(dish) {
+  const overlay = document.getElementById('modal-overlay');
+  const content = document.getElementById('modal-content');
+
+  const imgEl = dish.photo_url
+    ? `<div class="modal-img"><img src="${escHtml(dish.photo_url)}" alt="${escHtml(dish.name)}" onerror="this.parentElement.innerHTML='🍽️'"></div>`
+    : `<div class="modal-img" style="font-size:60px;display:flex;align-items:center;justify-content:center;">🍽️</div>`;
+
+  const ingredientTags = dish.ingredients
+    ? dish.ingredients.split(',').map(i => `<li>${escHtml(i.trim())}</li>`).join('')
+    : '<li>Chưa có nguyên liệu</li>';
+
+  content.innerHTML = `
+    ${imgEl}
+    <div class="modal-category">${escHtml(dish.category || 'Khác')}</div>
+    <div class="modal-name">${escHtml(dish.name)}</div>
+    <div class="modal-section-label">Nguyên liệu</div>
+    <ul class="ingredients-list">${ingredientTags}</ul>
+    <div class="modal-section-label">Cách làm</div>
+    <div class="steps-text">${formatSteps(dish.steps)}</div>
+  `;
+
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModalBtn();
+}
+
+function closeModalBtn() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── FILTERS ──────────────────────────────────────────
+function filterCategory(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const labels = {
+    'all': 'Tất cả món', 'Canh': 'Canh / Súp', 'Xào': 'Xào',
+    'Kho': 'Kho', 'Chiên': 'Chiên / Nướng', 'Cơm': 'Cơm / Bún / Mì',
+    'Đồ uống': 'Đồ uống', 'Tráng miệng': 'Tráng miệng'
+  };
+  document.getElementById('section-label').textContent = labels[cat] || cat;
+  renderDishes();
+  closeNav();
+}
+
+function handleSearch() {
+  currentSearch = document.getElementById('search-input').value;
+  if (currentSearch) {
+    document.getElementById('section-label').textContent = `Kết quả: "${currentSearch}"`;
+  } else {
+    const labels = {
+      'all': 'Tất cả món', 'Canh': 'Canh / Súp', 'Xào': 'Xào',
+      'Kho': 'Kho', 'Chiên': 'Chiên / Nướng', 'Cơm': 'Cơm / Bún / Mì',
+      'Đồ uống': 'Đồ uống', 'Tráng miệng': 'Tráng miệng'
+    };
+    document.getElementById('section-label').textContent = labels[currentFilter] || currentFilter;
+  }
+  renderDishes();
+}
+
+function setView(v) { currentView = v; renderDishes(); }
+
+function formatSteps(steps) {
+  if (!steps) return '<span style="color:var(--ink-light)">Chưa có hướng dẫn.</span>';
+  // Split on numbered steps like "1." "2." etc
+  const parts = steps.split(/(?=\d+\.\s)/).filter(s => s.trim());
+  if (parts.length <= 1) return `<div class="step-item">${escHtml(steps)}</div>`;
+  return parts.map(p => {
+    const match = p.match(/^(\d+)\.\s*(.*)/s);
+    if (match) {
+      return `<div class="step-item"><span class="step-num">${match[1]}</span><span>${escHtml(match[2].trim())}</span></div>`;
+    }
+    return `<div class="step-item">${escHtml(p.trim())}</div>`;
+  }).join('');
+}
+
+// ── NAV TOGGLE ───────────────────────────────────────
+const hamburger = document.getElementById('hamburger');
+const navDrawer = document.getElementById('nav-drawer');
+
+hamburger.addEventListener('click', () => {
+  const isOpen = navDrawer.classList.toggle('open');
+  hamburger.classList.toggle('open', isOpen);
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+});
+
+function closeNav() {
+  navDrawer.classList.remove('open');
+  hamburger.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── INIT ─────────────────────────────────────────────
+loadDishes();
+</script>
+</body>
+</html>
