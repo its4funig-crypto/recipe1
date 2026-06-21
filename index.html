@@ -560,15 +560,24 @@ async function loadDishes() {
 }
 
 function parseGViz(json) {
-  const cols = json.table.cols.map(c => (c.label || '').toLowerCase().trim());
-  const rows = json.table.rows || [];
+  const table = json.table;
+  const rawCols = table.cols.map(c => (c.label || '').toLowerCase().trim());
+  const rows = table.rows || [];
+
+  // gviz sometimes returns empty labels — fall back to column position
+  const hasLabels = rawCols.some(c => c.length > 0);
+  const posMap = ['name', 'category', 'ingredients', 'steps', 'photo_url'];
+  const cols = hasLabels ? rawCols : posMap;
+
   return rows.map(row => {
     const obj = {};
     cols.forEach((col, i) => {
-      obj[col] = row.c[i] && row.c[i].v != null ? String(row.c[i].v).trim() : '';
+      const cell = row.c && row.c[i];
+      obj[col] = cell && cell.v != null ? String(cell.v).trim() : '';
     });
     return obj;
-  }).filter(d => d.name);
+  // filter out empty rows and the header row if it ended up in data
+  }).filter(d => d.name && d.name.toLowerCase() !== 'name');
 }
 
 // ── RENDER ───────────────────────────────────────────
